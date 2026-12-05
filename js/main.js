@@ -1,1143 +1,1092 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-/* =========================================
-   HATE SPEECH — ROOM 01
-   Gallery-style exhibition
-========================================= */
-
+const canvas = document.querySelector("#world");
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xaaa5a1);
-scene.fog = new THREE.Fog(0xaaa5a1, 25, 55);
+
+scene.background = new THREE.Color(0xaaa8a4);
+scene.fog = new THREE.Fog(0xaaa8a4, 28, 65);
 
 const camera = new THREE.PerspectiveCamera(
-  75,
-  window.innerWidth / window.innerHeight,
+  72,
+  innerWidth / innerHeight,
   0.1,
   100
 );
 
-camera.position.set(0, 1.7, 8);
-camera.rotation.order = 'YXZ';
+camera.position.set(0, 1.65, 5.8);
+camera.rotation.order = "YXZ";
 
 const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  powerPreference: 'high-performance'
+  canvas,
+  antialias: true
 });
 
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.05;
 
-document.body.appendChild(renderer.domElement);
+/* MATERIALS */
 
-/* =========================================
-   MATERIALS
-========================================= */
-
-const materials = {
+const M = {
   white: new THREE.MeshStandardMaterial({
-    color: 0xe7e3df,
-    roughness: 0.85
-  }),
-
-  black: new THREE.MeshStandardMaterial({
-    color: 0x101010,
-    roughness: 0.8
+    color: 0xe8e5df,
+    roughness: 0.88
   }),
 
   floor: new THREE.MeshStandardMaterial({
-    color: 0x777471,
-    roughness: 0.25,
-    metalness: 0.15
+    color: 0x777572,
+    roughness: 0.72
+  }),
+
+  black: new THREE.MeshStandardMaterial({
+    color: 0x111111,
+    roughness: 0.72
   }),
 
   red: new THREE.MeshStandardMaterial({
-    color: 0x8e2025,
-    roughness: 0.7
-  }),
-
-  glass: new THREE.MeshStandardMaterial({
-    color: 0xc9c9c9,
-    transparent: true,
-    opacity: 0.18,
-    roughness: 0.1,
-    metalness: 0.1
+    color: 0x9e2028,
+    roughness: 0.65
   }),
 
   metal: new THREE.MeshStandardMaterial({
-    color: 0x252525,
-    metalness: 0.7,
-    roughness: 0.35
+    color: 0x333333,
+    metalness: 0.55,
+    roughness: 0.4
   })
 };
 
-/* =========================================
-   LIGHTING
-========================================= */
-
-scene.add(new THREE.AmbientLight(0xffffff, 1.05));
-
-const ceilingLight = new THREE.DirectionalLight(0xffffff, 1.3);
-ceilingLight.position.set(0, 9, 5);
-scene.add(ceilingLight);
-
-function addSpotlight(x, z, intensity = 85) {
-  const light = new THREE.SpotLight(
-    0xfff4e8,
-    intensity,
-    18,
-    Math.PI / 5,
-    0.65,
-    1
-  );
-
-  light.position.set(x, 4.8, z);
-  light.target.position.set(x, 0, z);
-
-  scene.add(light);
-  scene.add(light.target);
-}
-
-addSpotlight(-6, -5, 95);
-addSpotlight(-2, -5, 100);
-addSpotlight(2, -5, 100);
-addSpotlight(6, -5, 95);
-addSpotlight(-5, 2, 65);
-addSpotlight(5, 2, 65);
-
-/* =========================================
-   BASIC BUILDING HELPERS
-========================================= */
-
-function box(
-  width,
-  height,
-  depth,
-  material,
-  x,
-  y,
-  z,
-  castShadow = true
-) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(width, height, depth),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  mesh.castShadow = castShadow;
-  mesh.receiveShadow = true;
-
-  scene.add(mesh);
-  return mesh;
-}
-
-function plane(
-  width,
-  height,
-  material,
-  x,
-  y,
-  z,
-  rotationY = 0
-) {
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, height),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  mesh.rotation.y = rotationY;
-  scene.add(mesh);
-
-  return mesh;
-}
-
-/* =========================================
-   ROOM STRUCTURE
-=========================================
-
-   Room size:
-   Width  = 18
-   Length = 20
-   Height = 5.5
-
-   Front side is open for entrance.
-========================================= */
-
-// Floor
-box(18, 0.25, 20, materials.floor, 0, -0.125, 0);
-
-// Ceiling
-box(18, 0.2, 20, materials.white, 0, 5.5, 0);
-
-// Back wall
-box(18, 5.5, 0.25, materials.white, 0, 2.75, -10);
-
-// Left wall
-box(0.25, 5.5, 20, materials.white, -9, 2.75, 0);
-
-// Right wall
-box(0.25, 5.5, 20, materials.white, 9, 2.75, 0);
-
-// Baseboards
-box(0.08, 0.25, 19.8, materials.black, -8.84, 0.12, 0);
-box(0.08, 0.25, 19.8, materials.black, 8.84, 0.12, 0);
-
-/* =========================================
-   TEXTURE GENERATOR
-========================================= */
-
-function createCanvasTexture(draw, width = 1200, height = 900) {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-
-  const ctx = canvas.getContext('2d');
-  draw(ctx, width, height);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-
-  return texture;
-}
-
-/* =========================================
-   TEXT WRAPPING
-========================================= */
-
-function drawWrappedText(
-  ctx,
-  text,
-  x,
-  y,
-  maxWidth,
-  lineHeight
-) {
-  const paragraphs = text.split('\n');
-
-  for (const paragraph of paragraphs) {
-    const words = paragraph.split(' ');
-    let line = '';
-
-    for (const word of words) {
-      const test = line + word + ' ';
-
-      if (
-        ctx.measureText(test).width > maxWidth &&
-        line !== ''
-      ) {
-        ctx.fillText(line, x, y);
-        line = word + ' ';
-        y += lineHeight;
-      } else {
-        line = test;
-      }
-    }
-
-    ctx.fillText(line, x, y);
-    y += lineHeight;
-  }
-}
-
-/* =========================================
-   NEWSPAPER COLLAGE
-========================================= */
-
-function createNewspaperTexture(variant = 0) {
-  return createCanvasTexture((ctx, w, h) => {
-    ctx.fillStyle = '#e8e5dc';
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.fillStyle = '#222';
-    ctx.fillRect(35, 30, w - 70, 8);
-
-    ctx.fillStyle = '#333';
-    ctx.font = 'bold 45px serif';
-
-    const headlines = [
-      'ข่าวสังคมและความเปลี่ยนแปลง',
-      'เสียงจากสังคมออนไลน์',
-      'เมื่อถ้อยคำกลายเป็นอาวุธ',
-      'พื้นที่ปลอดภัยในโลกออนไลน์'
-    ];
-
-    ctx.fillText(headlines[variant % headlines.length], 45, 105);
-
-    ctx.fillStyle = '#777';
-    ctx.font = '18px sans-serif';
-
-    for (let i = 0; i < 5; i++) {
-      ctx.fillRect(45, 130 + i * 25, 500 + (i % 2) * 80, 5);
-    }
-
-    // Simulated newspaper photo
-    ctx.fillStyle = '#555';
-    ctx.fillRect(45, 290, 500, 350);
-
-    ctx.fillStyle = '#888';
-    ctx.fillRect(65, 310, 460, 310);
-
-    // Abstract crowd silhouettes
-    for (let i = 0; i < 18; i++) {
-      const x = 85 + (i % 9) * 48;
-      const y = 500 + Math.sin(i) * 30;
-
-      ctx.fillStyle = i % 2 ? '#333' : '#444';
-      ctx.beginPath();
-      ctx.arc(x, y, 17, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillRect(x - 15, y + 17, 30, 75);
-    }
-
-    // Text columns
-    ctx.fillStyle = '#333';
-
-    for (let col = 0; col < 2; col++) {
-      for (let i = 0; i < 8; i++) {
-        ctx.fillRect(
-          600 + col * 270,
-          170 + i * 30,
-          220 - (i % 3) * 20,
-          5
-        );
-      }
-    }
-
-    ctx.font = 'bold 22px serif';
-    ctx.fillText('รายงานข่าว', 600, 470);
-    ctx.font = '17px serif';
-
-    drawWrappedText(
-      ctx,
-      'ประเด็นความขัดแย้งและผลกระทบที่เกิดขึ้นในสังคม',
-      600,
-      515,
-      500,
-      35
-    );
-  });
-}
-
-function addNewspaper(
-  x,
-  y,
-  z,
-  width,
-  height,
-  rotationY = 0,
-  rotationZ = 0,
-  variant = 0
-) {
-  const texture = createNewspaperTexture(variant);
-
-  const material = new THREE.MeshBasicMaterial({
-    map: texture,
-    side: THREE.DoubleSide
-  });
-
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, height),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  mesh.rotation.set(0, rotationY, rotationZ);
-
-  scene.add(mesh);
-  return mesh;
-}
-
-/* =========================================
-   CENTRAL BACK WALL — MAIN EXHIBITION
-========================================= */
-
-const mainMuralTexture = createCanvasTexture((ctx, w, h) => {
-  ctx.fillStyle = '#e9e5df';
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle paper texture
-  for (let i = 0; i < 1800; i++) {
-    const x = Math.random() * w;
-    const y = Math.random() * h;
-
-    ctx.fillStyle = `rgba(80,70,60,${Math.random() * 0.055})`;
-    ctx.fillRect(x, y, 2, 2);
-  }
-
-  // Megaphone illustration
-  ctx.save();
-  ctx.translate(210, 420);
-  ctx.rotate(-0.25);
-
-  ctx.fillStyle = '#292929';
-  ctx.beginPath();
-  ctx.moveTo(-120, -65);
-  ctx.lineTo(220, -190);
-  ctx.lineTo(220, 190);
-  ctx.lineTo(-120, 65);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#777';
-  ctx.beginPath();
-  ctx.moveTo(-120, -65);
-  ctx.lineTo(220, -190);
-  ctx.lineTo(220, 190);
-  ctx.lineTo(-120, 65);
-  ctx.closePath();
-  ctx.strokeStyle = '#171717';
-  ctx.lineWidth = 12;
-  ctx.stroke();
-
-  ctx.fillStyle = '#222';
-  ctx.fillRect(-160, -65, 65, 130);
-  ctx.fillRect(-90, 65, 55, 190);
-
-  ctx.restore();
-
-  // Red sound marks
-  ctx.strokeStyle = '#8e2025';
-  ctx.lineWidth = 12;
-
-  ctx.beginPath();
-  ctx.moveTo(90, 120);
-  ctx.lineTo(170, 50);
-  ctx.lineTo(145, 145);
-  ctx.lineTo(235, 65);
-  ctx.stroke();
-
-  // Main title
-  ctx.fillStyle = '#7d1f25';
-  ctx.font = 'bold 100px Georgia';
-  ctx.fillText('Hate', 470, 300);
-
-  ctx.fillStyle = '#161616';
-  ctx.fillText('Speech', 690, 300);
-
-  ctx.fillStyle = '#7d1f25';
-  ctx.fillRect(470, 325, 590, 7);
-
-  ctx.fillStyle = '#111';
-  ctx.font = 'bold 75px sans-serif';
-  ctx.fillText('คืออะไร?', 510, 435);
-
-  ctx.font = '34px sans-serif';
-  ctx.fillStyle = '#292929';
-  ctx.fillText('ทั้งในโลกออนไลน์ และความเป็นจริง', 500, 505);
-
-  // Bottom details
-  ctx.fillStyle = '#555';
-  ctx.font = '25px sans-serif';
-  ctx.fillText('คำพูดมีพลัง และทุกคำพูดมีผลตามมา', 500, 610);
-
-  ctx.fillStyle = '#8e2025';
-  ctx.fillRect(500, 650, 400, 5);
-});
-
-const mainMural = new THREE.Mesh(
-  new THREE.PlaneGeometry(11.5, 5.2),
-  new THREE.MeshBasicMaterial({ map: mainMuralTexture })
-);
-
-mainMural.position.set(0, 2.8, -9.82);
-scene.add(mainMural);
-
-/* =========================================
-   LEFT WALL — HATE SPEECH DEFINITION
-========================================= */
-
-const leftPanelTexture = createCanvasTexture((ctx, w, h) => {
-  ctx.fillStyle = '#111111';
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.fillStyle = '#e8e5df';
-  ctx.font = 'bold 90px Georgia';
-  ctx.fillText('Hate Speech', 75, 180);
-
-  ctx.fillStyle = '#8e2025';
-  ctx.fillRect(75, 215, 700, 8);
-
-  ctx.fillStyle = '#eeeeee';
-  ctx.font = '42px sans-serif';
-
-  drawWrappedText(
-    ctx,
-    'คือ การใช้คำพูด\nที่สร้างความเกลียดชัง\nดูถูก หรือแบ่งแยกผู้อื่น',
-    80,
-    330,
-    850,
-    75
-  );
-
-  ctx.fillStyle = '#aaaaaa';
-  ctx.font = '32px sans-serif';
-
-  drawWrappedText(
-    ctx,
-    'พบได้ทั้งในโลกออนไลน์\nและความเป็นจริง',
-    80,
-    670,
-    850,
-    60
-  );
-
-  ctx.fillStyle = '#8e2025';
-  ctx.fillRect(75, 825, 8, 120);
-
-  ctx.fillStyle = '#dddddd';
-  ctx.font = '32px sans-serif';
-  ctx.fillText('●   X   ◎   ♪   ▶', 110, 900);
-});
-
-const leftPanel = new THREE.Mesh(
-  new THREE.PlaneGeometry(4.5, 5.2),
-  new THREE.MeshBasicMaterial({ map: leftPanelTexture })
-);
-
-leftPanel.position.set(-8.82, 2.8, 0.3);
-leftPanel.rotation.y = Math.PI / 2;
-scene.add(leftPanel);
-
-/* =========================================
-   LEFT WALL — NEWSPAPER COLLAGE
-========================================= */
-
-addNewspaper(-8.79, 2.8, -5.9, 2.4, 3.8, Math.PI / 2, 0, 0);
-addNewspaper(-8.78, 2.4, -3.4, 2.2, 2.7, Math.PI / 2, 0.03, 1);
-addNewspaper(-8.78, 1.2, -7.8, 2.0, 2.2, Math.PI / 2, -0.03, 2);
-
-// Newspaper stand near left wall
-box(2.1, 0.12, 0.75, materials.black, -6.8, 0.95, -4.1);
-box(0.12, 1.8, 0.12, materials.metal, -7.65, 0.9, -4.1);
-box(0.12, 1.8, 0.12, materials.metal, -5.95, 0.9, -4.1);
-
-addNewspaper(-6.8, 1.8, -4.1, 2.1, 1.4, 0, -0.05, 3);
-
-/* =========================================
-   RIGHT WALL — IMPACT PANEL
-========================================= */
-
-const impactTexture = createCanvasTexture((ctx, w, h) => {
-  ctx.fillStyle = '#101010';
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.fillStyle = '#eeeeee';
-  ctx.font = 'bold 85px sans-serif';
-  ctx.fillText('ผลกระทบ', 75, 160);
-
-  ctx.fillStyle = '#8e2025';
-  ctx.fillRect(75, 195, 750, 7);
-
-  const items = [
-    ['♡', 'ทำร้ายจิตใจ'],
-    ['♟', 'สร้างความแตกแยก'],
-    ['⚖', 'กระทบสังคม'],
-    ['', 'และความเท่าเทียม']
-  ];
-
-  let y = 340;
-
-  for (const [symbol, label] of items) {
-    ctx.fillStyle = '#e8e5df';
-    ctx.font = '75px sans-serif';
-    ctx.fillText(symbol, 90, y);
-
-    ctx.font = '42px sans-serif';
-    ctx.fillText(label, 230, y - 8);
-
-    y += 140;
-  }
-});
-
-const impactPanel = new THREE.Mesh(
-  new THREE.PlaneGeometry(4.1, 5.2),
-  new THREE.MeshBasicMaterial({ map: impactTexture })
-);
-
-impactPanel.position.set(8.82, 2.8, -2.1);
-impactPanel.rotation.y = -Math.PI / 2;
-scene.add(impactPanel);
-
-/* =========================================
-   RIGHT WALL — CAMPAIGN PANEL
-========================================= */
-
-const campaignTexture = createCanvasTexture((ctx, w, h) => {
-  ctx.fillStyle = '#e9e5df';
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.fillStyle = '#8e2025';
-  ctx.font = 'bold 75px sans-serif';
-  ctx.fillText('หยุด Hate Speech', 65, 160);
-
-  ctx.fillStyle = '#111';
-  ctx.font = 'bold 70px sans-serif';
-  ctx.fillText('เริ่มได้จากเรา', 65, 270);
-
-  ctx.font = '37px sans-serif';
-  ctx.fillText('“พูดอย่างเคารพ', 90, 410);
-  ctx.fillText('สร้างสังคมที่ดีกว่าได้”', 90, 470);
-
-  ctx.fillStyle = '#8e2025';
-  ctx.fillRect(90, 510, 420, 7);
-
-  // Simplified city illustration
-  ctx.fillStyle = '#444';
-
-  const buildings = [
-    [30, 700, 90, 220],
-    [140, 640, 80, 280],
-    [250, 680, 110, 240],
-    [390, 610, 100, 310],
-    [520, 680, 90, 240],
-    [640, 620, 100, 300],
-    [770, 690, 90, 230]
-  ];
-
-  for (const [x, y, bw, bh] of buildings) {
-    ctx.fillRect(x, y, bw, bh);
-  }
-
-  ctx.fillStyle = '#222';
-
-  for (let i = 0; i < 22; i++) {
-    const x = (i % 11) * 85 + 25;
-    const y = 850 + (i % 3) * 15;
-
-    ctx.beginPath();
-    ctx.arc(x, y, 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillRect(x - 13, y + 15, 26, 65);
-  }
-});
-
-const campaignPanel = new THREE.Mesh(
-  new THREE.PlaneGeometry(4.4, 5.2),
-  new THREE.MeshBasicMaterial({ map: campaignTexture })
-);
-
-campaignPanel.position.set(8.82, 2.8, 4.2);
-campaignPanel.rotation.y = -Math.PI / 2;
-scene.add(campaignPanel);
-
-/* =========================================
-   RIGHT WALL — NEWSPAPER
-========================================= */
-
-addNewspaper(8.79, 1.0, -0.1, 2.2, 1.8, -Math.PI / 2, 0.02, 1);
-
-/* =========================================
-   DISPLAY PEDESTALS
-========================================= */
-
-function createPedestal(x, z, width, depth, height) {
-  const base = box(
-    width,
-    height,
-    depth,
-    materials.black,
-    x,
-    height / 2,
-    z
-  );
-
-  box(
-    width + 0.04,
-    0.06,
-    depth + 0.04,
-    materials.black,
-    x,
-    height + 0.03,
-    z
-  );
-
-  return base;
-}
-
-// Main central pedestal
-createPedestal(0, -1.5, 1.65, 1.5, 1.25);
-
-// Left foreground pedestal
-createPedestal(-7.9, 5.3, 2.1, 1.5, 0.9);
-
-// Right foreground display table
-createPedestal(6.5, 4.5, 3.2, 1.7, 0.9);
-
-/* =========================================
-   CENTRAL DISPLAY OBJECT
-========================================= */
-
-// Display glass frame
-const glass = new THREE.Mesh(
-  new THREE.BoxGeometry(1.1, 1.0, 0.85),
-  materials.glass
-);
-
-glass.position.set(0, 1.9, -1.5);
-scene.add(glass);
-
-// Phone / digital exhibit
-const phone = new THREE.Group();
-
-const phoneBody = new THREE.Mesh(
-  new THREE.BoxGeometry(0.34, 0.62, 0.08),
-  materials.black
-);
-
-phone.add(phoneBody);
-
-const phoneScreen = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.27, 0.5),
-  new THREE.MeshBasicMaterial({ color: 0x222222 })
-);
-
-phoneScreen.position.z = 0.045;
-phone.add(phoneScreen);
-
-phone.position.set(0, 1.72, -1.5);
-phone.rotation.x = -0.12;
-
-scene.add(phone);
-
-/* =========================================
-   RIGHT DISPLAY TABLE CONTENT
-========================================= */
-
-addNewspaper(6.5, 1.45, 4.5, 2.7, 1.2, 0, -0.05, 2);
-
-/* =========================================
-   CEILING — TRACK LIGHTING
-========================================= */
-
-function createTrack(x, z, width, depth) {
-  box(width, 0.08, depth, materials.metal, x, 5.35, z, false);
-}
-
-createTrack(0, -6, 16, 0.08);
-createTrack(0, 0, 16, 0.08);
-createTrack(0, 6, 16, 0.08);
-createTrack(-6, 0, 0.08, 14);
-createTrack(6, 0, 0.08, 14);
-
-function createCeilingLamp(x, z) {
-  const lamp = new THREE.Group();
-
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.13, 0.19, 0.35, 16),
-    materials.metal
-  );
-
-  body.rotation.x = Math.PI / 2;
-  lamp.add(body);
-
-  const bulb = new THREE.Mesh(
-    new THREE.CircleGeometry(0.12, 16),
-    new THREE.MeshBasicMaterial({ color: 0xfff1d9 })
-  );
-
-  bulb.position.z = 0.18;
-  lamp.add(bulb);
-
-  lamp.position.set(x, 5.05, z);
-  scene.add(lamp);
-}
-
-for (const x of [-6, -2, 2, 6]) {
-  for (const z of [-6, 0, 6]) {
-    createCeilingLamp(x, z);
-  }
-}
-
-/* =========================================
-   INTERACTION SYSTEM
-========================================= */
-
 const interactables = [];
+const keys = {};
 
-function addInteractable(object, title, description) {
+let yaw = 0;
+let pitch = 0;
+let started = false;
+let modalOpen = false;
+let nearest = null;
+
+const touch =
+  matchMedia("(pointer:coarse)").matches ||
+  ("ontouchstart" in window);
+
+/* BASIC OBJECT FUNCTIONS */
+
+function box(w, h, d, mat, x, y, z) {
+  const o = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    mat
+  );
+
+  o.position.set(x, y, z);
+  o.receiveShadow = true;
+
+  scene.add(o);
+  return o;
+}
+
+function floorRoom(cx, w, d) {
+  box(w, 0.25, d, M.floor, cx, -0.125, 0);
+  box(w, 0.2, d, M.white, cx, 5.5, 0);
+}
+
+function wallZ(cx, z, w) {
+  box(w, 5.5, 0.25, M.white, cx, 2.75, z);
+}
+
+function wallX(x, z, d) {
+  box(0.25, 5.5, d, M.white, x, 2.75, z);
+}
+
+function texture(draw, w = 1400, h = 900) {
+  const c = document.createElement("canvas");
+
+  c.width = w;
+  c.height = h;
+
+  const ctx = c.getContext("2d");
+  draw(ctx, w, h);
+
+  const t = new THREE.CanvasTexture(c);
+
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+  return t;
+}
+
+function graphic(tex, w, h, x, y, z, ry = 0) {
+  const o = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({
+      map: tex,
+      side: THREE.DoubleSide
+    })
+  );
+
+  o.position.set(x, y, z);
+  o.rotation.y = ry;
+
+  scene.add(o);
+  return o;
+}
+
+function addInfo(mesh, title, description) {
   interactables.push({
-    object,
+    mesh,
     title,
     description
   });
 }
 
-addInteractable(
-  leftPanel,
-  'HATE SPEECH คืออะไร?',
-  'Hate Speech คือการใช้ถ้อยคำที่สร้างความเกลียดชัง ดูถูก เหยียดหยาม หรือแบ่งแยกผู้อื่น สามารถพบได้ทั้งในโลกออนไลน์และในชีวิตจริง'
-);
+function spot(x, y, z, tx, ty, tz, power = 55) {
+  const l = new THREE.SpotLight(
+    0xfff1df,
+    power,
+    19,
+    Math.PI / 5,
+    0.65
+  );
 
-addInteractable(
-  mainMural,
-  'HATE SPEECH คืออะไร?',
-  'คำพูดมีพลังมากกว่าที่เราคิด การสื่อสารอย่างไม่ระมัดระวังอาจสร้างความเกลียดชังและความแตกแยกในสังคม'
-);
+  l.position.set(x, y, z);
+  l.target.position.set(tx, ty, tz);
 
-addInteractable(
-  impactPanel,
-  'ผลกระทบของ Hate Speech',
-  'คำพูดสร้างผลกระทบได้หลายด้าน ทั้งความรู้สึกและสภาพจิตใจ ความสัมพันธ์ระหว่างผู้คน ความแตกแยกในสังคม และความเท่าเทียม'
-);
-
-addInteractable(
-  campaignPanel,
-  'หยุด Hate Speech เริ่มได้จากเรา',
-  'เราสามารถช่วยสร้างสังคมที่ดีขึ้นได้ด้วยการเคารพความแตกต่าง คิดก่อนพูด และไม่ส่งต่อข้อความที่สร้างความเกลียดชัง'
-);
-
-addInteractable(
-  phone,
-  'DIGITAL EXHIBITION',
-  'ตัวอย่างเนื้อหา Hate Speech ในพื้นที่ออนไลน์และผลกระทบที่เกิดขึ้นกับผู้คน'
-);
-
-const infoBox = document.getElementById('exhibition-info');
-const infoTitle = document.getElementById('info-title');
-const infoDescription = document.getElementById('info-description');
-
-function showInfo(title, description) {
-  infoTitle.textContent = title;
-  infoDescription.textContent = description;
-  infoBox.style.display = 'flex';
+  scene.add(l, l.target);
 }
+
+/* LIGHTING */
+
+scene.add(
+  new THREE.HemisphereLight(
+    0xffffff,
+    0x57514c,
+    2
+  )
+);
+
+scene.add(
+  new THREE.AmbientLight(
+    0xffffff,
+    0.4
+  )
+);
+
+/* ==================================
+   ROOM 01 — HATE SPEECH
+================================== */
+
+floorRoom(0, 14, 18);
+
+wallZ(0, -9, 14);
+wallZ(0, 9, 14);
+
+/* ผนังด้านซ้ายเว้นช่องประตูเชื่อมห้อง 2 */
+
+wallX(-7, -3.1, 11.8);
+wallX(-7, 7.8, 2.4);
+
+box(
+  0.25, 2.3, 2.8,
+  M.white,
+  -7, 4.35, 5.2
+);
+
+wallX(7, 0, 18);
+
+/* POSTER ด้านหลังห้อง 1 */
+
+const r1tex = texture((c, w, h) => {
+  c.fillStyle = "#e8e5df";
+  c.fillRect(0, 0, w, h);
+
+  c.fillStyle = "#9e2028";
+  c.font = "bold 105px Georgia";
+  c.fillText("Hate Speech", 70, 170);
+
+  c.fillStyle = "#171717";
+  c.font = "bold 66px Arial,Tahoma";
+  c.fillText("คืออะไร?", 75, 275);
+
+  c.font = "36px Arial,Tahoma";
+  c.fillText(
+    "คำพูดที่สร้างความเกลียดชัง ดูถูก หรือแบ่งแยกผู้อื่น",
+    75, 370
+  );
+
+  c.fillStyle = "#9e2028";
+  c.fillRect(75, 430, 1050, 8);
+
+  c.fillStyle = "#171717";
+  c.font = "42px Arial,Tahoma";
+  c.fillText(
+    "คำพูดมีผลกระทบมากกว่าที่คิด",
+    75, 535
+  );
+
+  c.font = "30px Arial,Tahoma";
+  c.fillText(
+    "หยุดคิดก่อนพูด และเคารพศักดิ์ศรีของกันและกัน",
+    75, 600
+  );
+});
+
+const r1 = graphic(
+  r1tex,
+  10, 4.8,
+  0, 2.8, -8.82
+);
+
+addInfo(
+  r1,
+  "Hate Speech คืออะไร?",
+  "Hate Speech คือถ้อยคำหรือการสื่อสารที่โจมตี ดูถูก ลดทอนคุณค่าหรือสร้างความเกลียดชังต่อบุคคลหรือกลุ่มบุคคล โดยอาจเกี่ยวข้องกับอัตลักษณ์หรือคุณลักษณะของบุคคล"
+);
+
+/* POSTER ด้านข้างห้อง 1 */
+
+const r1sideTex = texture((c, w, h) => {
+  c.fillStyle = "#111";
+  c.fillRect(0, 0, w, h);
+
+  c.fillStyle = "#fff";
+  c.font = "bold 76px Georgia";
+  c.fillText("Hate Speech", 50, 145);
+
+  c.fillStyle = "#d43b45";
+  c.fillRect(50, 180, 600, 8);
+
+  c.fillStyle = "#fff";
+  c.font = "40px Arial,Tahoma";
+
+  [
+    "คำพูดที่สร้างความเกลียดชัง",
+    "ดูถูก หรือแบ่งแยกผู้อื่น",
+    "พบได้ทั้งในโลกออนไลน์",
+    "และในชีวิตจริง"
+  ].forEach((s, i) => {
+    c.fillText(s, 50, 300 + i * 90);
+  });
+});
+
+const r1side = graphic(
+  r1sideTex,
+  4.8, 4.8,
+  -6.82, 2.8, 0,
+  Math.PI / 2
+);
+
+addInfo(
+  r1side,
+  "คำพูดมีผลกระทบ",
+  "ถ้อยคำที่ดูเหมือนเป็นเรื่องเล็ก อาจส่งผลต่อความรู้สึก ความสัมพันธ์ และบรรยากาศในสังคมได้"
+);
+
+/* แท่นจัดแสดงกลางห้อง */
+
+box(1.7, 1.1, 1.4, M.black, 0, 0.55, 1);
+box(1.74, 0.05, 1.44, M.red, 0, 1.12, 1);
+
+const r1top = graphic(
+  texture((c, w, h) => {
+    c.fillStyle = "#111";
+    c.fillRect(0, 0, w, h);
+
+    c.textAlign = "center";
+
+    c.fillStyle = "#fff";
+    c.font = "bold 65px Arial";
+    c.fillText("THINK", w / 2, 145);
+
+    c.fillStyle = "#d33";
+    c.fillText("BEFORE", w / 2, 245);
+
+    c.fillStyle = "#fff";
+    c.fillText("YOU SPEAK", w / 2, 345);
+  }, 600, 420),
+  1.1, 0.75,
+  0, 1.85, 1
+);
+
+addInfo(
+  r1top,
+  "Think before you speak",
+  "ก่อนส่งต่อหรือพูดข้อความใด ลองพิจารณาความหมาย เจตนา และผลกระทบต่อผู้อื่น"
+);
+
+spot(-3, 5, 3, 0, 1, -3, 48);
+spot(3, 5, -3, 0, 1, -5, 48);
+
+
+/* ==================================
+   ROOM 02 — RECOGNIZING HATE SPEECH
+================================== */
+
+const c2 = -14;
+
+floorRoom(c2, 14, 20);
+
+wallZ(c2, 10, 14);
+wallZ(c2, -10, 14);
+
+/* ผนังซ้ายเว้นทางเข้า */
+
+wallX(-7, -3.1, 11.8);
+wallX(-7, 7.8, 2.4);
+
+box(
+  0.25, 2.3, 2.8,
+  M.white,
+  -7, 4.35, 5.2
+);
+
+/* ผนังปลายห้อง เตรียมไว้สำหรับห้อง 3 */
+
+wallX(-21, 0, 20);
+
+
+/* SECTION 01 — PROJECTION WALL */
+
+const projectionTex = texture((c, w, h) => {
+  c.fillStyle = "#e9e6e0";
+  c.fillRect(0, 0, w, h);
+
+  c.fillStyle = "#9e2028";
+  c.font = "bold 58px Arial,Tahoma";
+
+  c.fillText(
+    "คุณเคยเห็นข้อความเหล่านี้หรือไม่?",
+    55, 105
+  );
+
+  const a = [
+    ["ไอสลิ่ม", 55, 245, 62],
+    ["ไอสามกีบ", 490, 230, 54],
+    ["ไอกะเทยประยุกต์", 930, 255, 42],
+    ["ดำตับเป็ด", 180, 385, 58],
+    ["อีบ้านนอก", 680, 390, 52],
+    ["ต่างด้าว", 1110, 440, 47],
+    ["ไออ้วน", 70, 550, 52],
+    ["มนุษย์ป้า", 430, 540, 48],
+    ["มนุษย์ลุง", 850, 570, 50],
+    ["พวกขยะเปียก", 1060, 680, 46],
+    ["อีแก่หัวโบราณ", 180, 700, 43],
+    ["เสนียด", 650, 750, 60],
+    ["คำพูดดูถูก", 970, 850, 44],
+    ["คำพูดแบ่งแยก", 80, 910, 47],
+    ["เหมารวมคนทั้งกลุ่ม", 540, 980, 42],
+    ["พวกเขาก็เป็นคนเหมือนเรา", 950, 1050, 37]
+  ];
+
+  a.forEach(([s, x, y, size], i) => {
+    c.save();
+
+    c.translate(x, y);
+    c.rotate((i % 5 - 2) * 0.035);
+
+    c.font = `bold ${size}px Arial,Tahoma`;
+    c.fillStyle = i % 4 === 0
+      ? "#9e2028"
+      : "#171717";
+
+    c.fillText(s, 0, 0);
+    c.restore();
+  });
+
+  c.fillStyle = "#9e2028";
+  c.font = "26px Arial";
+
+  c.fillText(
+    "WORDS • IDENTITY • RESPECT",
+    55, 1140
+  );
+}, 1500, 1200);
+
+const projection = graphic(
+  projectionTex,
+  12.4, 4.9,
+  c2, 2.8, 9.82
+);
+
+addInfo(
+  projection,
+  "คุณเคยเห็นข้อความเหล่านี้หรือไม่?",
+  "ตัวอย่างถ้อยคำในพื้นที่นี้เป็นข้อความที่ใช้ดูถูก เหยียดหยาม หรือแบ่งแยกบุคคลและกลุ่มคน จัดแสดงเพื่อให้ผู้ชมพิจารณาความหมายและผลกระทบ ไม่ใช่เพื่อสนับสนุนการใช้ถ้อยคำเหล่านั้น"
+);
+
+box(
+  0.85, 0.32, 0.7,
+  M.black,
+  c2, 5.05, 6.8
+);
+
+box(
+  3, 0.035, 0.12,
+  M.red,
+  c2, 0.02, 7.8
+);
+
+
+/* SECTION 02 — QUESTION WALL */
+
+const questionTex = texture((c, w, h) => {
+  c.fillStyle = "#e9e6e0";
+  c.fillRect(0, 0, w, h);
+
+  c.textAlign = "center";
+
+  c.fillStyle = "#a01e29";
+  c.font = "bold 76px Arial,Tahoma";
+
+  c.fillText(
+    "คุณรู้หรือไม่ว่า",
+    w / 2, 310
+  );
+
+  c.font = "bold 100px Arial,Tahoma";
+
+  c.fillText(
+    "มันคือ",
+    w / 2, 455
+  );
+
+  c.font = "bold 100px Georgia";
+
+  c.fillText(
+    "HATE SPEECH?",
+    w / 2, 620
+  );
+
+  c.fillStyle = "#171717";
+  c.fillRect(240, 690, w - 480, 8);
+});
+
+const question = graphic(
+  questionTex,
+  11.7, 4.7,
+  -7.18, 2.8, 0,
+  -Math.PI / 2
+);
+
+addInfo(
+  question,
+  "คุณรู้หรือไม่ว่ามันคือ Hate Speech?",
+  "ข้อความบางอย่างอาจถูกมองว่าเป็นเรื่องปกติ แต่เราควรพิจารณาว่าข้อความนั้นกำลังโจมตีใคร เหมารวมคนหรือไม่ และส่งผลต่อผู้ถูกกล่าวถึงอย่างไร"
+);
+
+spot(-10, 5, 0, -14, 1, 0, 60);
+
+
+/* SECTION 03 — HOW TO RECOGNIZE HATE SPEECH */
+
+const guideTex = texture((c, w, h) => {
+  c.fillStyle = "#e9e6e0";
+  c.fillRect(0, 0, w, h);
+
+  c.fillStyle = "#a01e29";
+  c.font = "bold 62px Arial,Tahoma";
+
+  c.fillText(
+    "ไม่รู้ไม่เป็นไร เรามีวิธีแยก Hate Speech",
+    55, 105
+  );
+
+  c.fillStyle = "#171717";
+  c.font = "bold 38px Arial,Tahoma";
+
+  c.fillText(
+    "1. คำพูดนั้นโจมตีสิ่งที่เขาทำ หรือสิ่งที่เขาเป็น?",
+    55, 255
+  );
+
+  c.font = "29px Arial,Tahoma";
+
+  c.fillText(
+    "สิ่งที่ทำคือพฤติกรรมหรือความคิด แต่สิ่งที่เป็น เช่น เชื้อชาติ เพศ",
+    95, 315
+  );
+
+  c.fillText(
+    "สีผิว หรือลักษณะภายนอกอื่น ๆ",
+    95, 365
+  );
+
+  c.font = "bold 38px Arial,Tahoma";
+
+  c.fillText(
+    "2. คำพูดนั้นกำลังเหมารวมคนทั้งกลุ่มอยู่หรือไม่?",
+    55, 520
+  );
+
+  c.fillText(
+    "3. คำพูดนั้นกำลังทำให้ผู้ถูกวิจารณ์ดูต่ำกว่ามนุษย์",
+    55, 690
+  );
+
+  c.font = "29px Arial,Tahoma";
+
+  c.fillText(
+    "(Dehumanization) หรือดูน่ากลัว (Demonization) หรือทำให้ดู",
+    95, 750
+  );
+
+  c.fillText(
+    "แบ่งแยก เลือกปฏิบัติหรือไม่?",
+    95, 800
+  );
+
+  c.fillStyle = "#a01e29";
+  c.fillRect(55, 900, w - 110, 8);
+
+  c.fillStyle = "#171717";
+  c.font = "30px Arial,Tahoma";
+
+  c.fillText(
+    "สังเกต • ตั้งคำถาม • เคารพศักดิ์ศรีของทุกคน",
+    55, 990
+  );
+});
+
+const guide = graphic(
+  guideTex,
+  12.4, 4.9,
+  c2, 2.8, -9.82,
+  Math.PI
+);
+
+addInfo(
+  guide,
+  "วิธีแยก Hate Speech",
+  "1. คำพูดนั้นโจมตีสิ่งที่เขาทำ หรือสิ่งที่เขาเป็น? สิ่งที่ทำคือพฤติกรรมหรือความคิด แต่สิ่งที่เป็น เช่น เชื้อชาติ เพศ สีผิว หรือลักษณะภายนอกอื่น ๆ\n\n2. คำพูดนั้นกำลังเหมารวมคนทั้งกลุ่มอยู่หรือไม่?\n\n3. คำพูดนั้นกำลังทำให้ผู้ถูกวิจารณ์ดูต่ำกว่ามนุษย์ (Dehumanization) หรือดูน่ากลัว (Demonization) หรือทำให้ดูแบ่งแยก เลือกปฏิบัติหรือไม่?"
+);
+
+spot(-18, 5, 6, -18, 0, 8, 58);
+spot(-14, 5, 0, -14, 0, 0, 52);
+spot(-10, 5, -6, -14, 0, -9, 58);
+
+
+/* ==================================
+   DECORATION AND LIGHTING
+================================== */
+
+box(
+  1.25, 0.95, 1,
+  M.black,
+  -18, 0.475, 3.3
+);
+
+box(
+  1.29, 0.045, 1.04,
+  M.red,
+  -18, 0.97, 3.3
+);
+
+box(
+  1.25, 0.95, 1,
+  M.black,
+  -10, 0.475, -4.5
+);
+
+box(
+  1.29, 0.045, 1.04,
+  M.red,
+  -10, 0.97, -4.5
+);
+
+/* รางไฟบนเพดาน */
+
+[-6, 0, 6].forEach(z => {
+  box(
+    13, 0.07, 0.08,
+    M.metal,
+    c2, 5.32, z
+  );
+
+  [-18, -14, -10].forEach(x => {
+    const lamp = new THREE.Mesh(
+      new THREE.CylinderGeometry(
+        0.12, 0.18, 0.22, 12
+      ),
+      M.black
+    );
+
+    lamp.position.set(x, 5.12, z);
+    scene.add(lamp);
+  });
+});
+
+/* ป้ายเตรียมห้อง 3 */
+
+const futureTex = texture((c, w, h) => {
+  c.fillStyle = "#111";
+  c.fillRect(0, 0, w, h);
+
+  c.fillStyle = "#fff";
+  c.textAlign = "center";
+  c.font = "bold 55px Arial";
+
+  c.fillText("ROOM 03", w / 2, 100);
+
+  c.fillStyle = "#c52d36";
+  c.font = "30px Arial";
+
+  c.fillText("COMING NEXT", w / 2, 155);
+}, 500, 200);
+
+graphic(
+  futureTex,
+  2.5, 1,
+  -20.82, 3.8, -5.2,
+  Math.PI / 2
+);
+
+
+/* ==================================
+   WALKING AREA AND ROOM CONNECTION
+================================== */
+
+const bounds = [
+  {
+    minX: -7.55,
+    maxX: 6.55,
+    minZ: -8.55,
+    maxZ: 8.55
+  },
+  {
+    minX: -20.55,
+    maxX: -6.45,
+    minZ: -9.55,
+    maxZ: 9.55
+  }
+];
+
+function inRoom(x, z, b) {
+  return (
+    x >= b.minX &&
+    x <= b.maxX &&
+    z >= b.minZ &&
+    z <= b.maxZ
+  );
+}
+
+function canMove(x, z) {
+  if (!bounds.some(b => inRoom(x, z, b))) {
+    return false;
+  }
+
+  const crossedJoin =
+    (camera.position.x > -7 && x <= -7) ||
+    (camera.position.x < -7 && x >= -7);
+
+  if (crossedJoin && !(z > 3.45 && z < 6.95)) {
+    return false;
+  }
+
+  return true;
+}
+
+
+/* ==================================
+   INTERFACE
+================================== */
+
+const loading = document.querySelector("#loading");
+const intro = document.querySelector("#intro");
+const hud = document.querySelector("#hud");
+const mobile = document.querySelector("#mobile-controls");
+
+const roomLabel = document.querySelector("#room-label");
+const hint = document.querySelector("#hint");
+
+const modal = document.querySelector("#info-modal");
+const infoTitle = document.querySelector("#info-title");
+const infoDesc = document.querySelector("#info-description");
+
+
+/* START */
+
+function start() {
+  started = true;
+
+  intro.classList.add("hidden");
+  hud.classList.remove("hidden");
+
+  if (touch) {
+    mobile.classList.remove("hidden");
+  } else {
+    canvas.requestPointerLock?.();
+  }
+}
+
+document
+  .querySelector("#start-button")
+  .addEventListener("click", start);
+
+
+/* EXIT */
+
+document
+  .querySelector("#exit-button")
+  .addEventListener("click", () => {
+    started = false;
+    modalOpen = false;
+
+    modal.classList.add("hidden");
+    mobile.classList.add("hidden");
+    hud.classList.add("hidden");
+    intro.classList.remove("hidden");
+
+    document.exitPointerLock?.();
+  });
+
+
+/* SHOW INFORMATION */
+
+function showInfo(item) {
+  if (!item) return;
+
+  modalOpen = true;
+
+  infoTitle.textContent = item.title;
+  infoDesc.textContent = item.description;
+
+  modal.classList.remove("hidden");
+
+  document.exitPointerLock?.();
+}
+
+
+/* CLOSE INFORMATION */
 
 function closeInfo() {
-  infoBox.style.display = 'none';
+  modalOpen = false;
+
+  modal.classList.add("hidden");
+
+  if (started && !touch) {
+    canvas.requestPointerLock?.();
+  }
 }
 
-document.getElementById('close-info')
-  .addEventListener('click', closeInfo);
+document
+  .querySelector("#close-info")
+  .addEventListener("click", closeInfo);
 
-document.getElementById('exit-button')
-  .addEventListener('click', closeInfo);
+document
+  .querySelector("#continue-button")
+  .addEventListener("click", closeInfo);
 
-const raycaster = new THREE.Raycaster();
-const screenCenter = new THREE.Vector2(0, 0);
 
-function interact() {
-  if (infoBox.style.display === 'flex') return;
+/* MOBILE READ BUTTON */
 
-  raycaster.setFromCamera(screenCenter, camera);
-
-  const hits = raycaster.intersectObjects(
-    interactables.map(item => item.object),
-    true
-  );
-
-  if (!hits.length) return;
-
-  const hitObject = hits[0].object;
-
-  const found = interactables.find(item => {
-    let current = hitObject;
-
-    while (current) {
-      if (current === item.object) return true;
-      current = current.parent;
-    }
-
-    return false;
+document
+  .querySelector("#interact-button")
+  .addEventListener("click", () => {
+    showInfo(nearest);
   });
 
-  if (found) {
-    showInfo(found.title, found.description);
+
+/* ==================================
+   COMPUTER CONTROLS
+================================== */
+
+document.addEventListener("mousemove", e => {
+  if (
+    !started ||
+    touch ||
+    modalOpen ||
+    document.pointerLockElement !== canvas
+  ) {
+    return;
   }
-}
 
-/* =========================================
-   PLAYER MOVEMENT
-========================================= */
-
-const keys = {};
-
-let yaw = 0;
-let pitch = 0;
-
-const moveSpeed = 4;
-const lookSpeed = 0.003;
-
-let isLocked = false;
-
-const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
-
-window.addEventListener('keydown', event => {
-  keys[event.code] = true;
-
-  if (event.code === 'KeyE') interact();
-  if (event.code === 'Escape') closeInfo();
-});
-
-window.addEventListener('keyup', event => {
-  keys[event.code] = false;
-});
-
-document.getElementById('start-button')
-  .addEventListener('click', () => {
-    document.getElementById('ui').style.display = 'none';
-    document.getElementById('room-label').style.display = 'block';
-
-    if (isTouchDevice) {
-      document.getElementById('mobile-controls').style.display = 'block';
-    } else {
-      document.getElementById('crosshair').style.display = 'block';
-      renderer.domElement.requestPointerLock?.();
-    }
-  });
-
-document.addEventListener('pointerlockchange', () => {
-  isLocked = document.pointerLockElement === renderer.domElement;
-});
-
-document.addEventListener('mousemove', event => {
-  if (!isLocked) return;
-
-  yaw -= event.movementX * lookSpeed;
-  pitch -= event.movementY * lookSpeed;
+  yaw -= e.movementX * 0.0022;
 
   pitch = THREE.MathUtils.clamp(
-    pitch,
-    -Math.PI / 2.2,
-    Math.PI / 2.2
+    pitch - e.movementY * 0.0022,
+    -1.25,
+    1.25
   );
 });
 
-renderer.domElement.addEventListener('click', () => {
-  if (!isTouchDevice && !isLocked &&
-      document.getElementById('ui').style.display === 'none') {
-    renderer.domElement.requestPointerLock?.();
+document.addEventListener("keydown", e => {
+  keys[e.code] = true;
+
+  if (
+    e.code === "KeyE" &&
+    started &&
+    !modalOpen
+  ) {
+    showInfo(nearest);
+  }
+
+  if (e.code === "Escape" && modalOpen) {
+    closeInfo();
   }
 });
 
-/* =========================================
-   MOBILE JOYSTICK
-========================================= */
+document.addEventListener("keyup", e => {
+  keys[e.code] = false;
+});
 
-const joystickZone = document.getElementById('joystick-zone');
-const joystickStick = document.getElementById('joystick-stick');
-const lookZone = document.getElementById('look-zone');
 
-let joystickTouchId = null;
-let lookTouchId = null;
+/* ==================================
+   TOUCHSCREEN CONTROLS
+================================== */
 
-let joystickX = 0;
-let joystickY = 0;
+const joystick = document.querySelector("#joystick");
+const stick = document.querySelector("#stick");
+const look = document.querySelector("#look-zone");
 
-let lastLookX = 0;
-let lastLookY = 0;
+let joy = { x: 0, y: 0 };
+let joyId = null;
+let lookId = null;
+let last = { x: 0, y: 0 };
 
-const joystickMax = 38;
 
-function resetJoystick() {
-  joystickX = 0;
-  joystickY = 0;
-  joystickStick.style.transform = 'translate(0px, 0px)';
+/* JOYSTICK */
+
+function setStick(dx, dy) {
+  const max = 37;
+  const len = Math.hypot(dx, dy);
+
+  const s = len > max ? max / len : 1;
+
+  const x = dx * s;
+  const y = dy * s;
+
+  stick.style.transform =
+    `translate(${x}px, ${y}px)`;
+
+  joy = {
+    x: x / max,
+    y: y / max
+  };
 }
 
-function updateJoystick(event) {
-  const rect = joystickZone.getBoundingClientRect();
+joystick.addEventListener("pointerdown", e => {
+  joyId = e.pointerId;
 
-  const centerX = rect.left + rect.width / 2;
-  const centerY = rect.top + rect.height / 2;
+  joystick.setPointerCapture(e.pointerId);
 
-  let dx = event.clientX - centerX;
-  let dy = event.clientY - centerY;
+  const r = joystick.getBoundingClientRect();
 
-  const distance = Math.sqrt(dx * dx + dy * dy);
+  setStick(
+    e.clientX - r.left - r.width / 2,
+    e.clientY - r.top - r.height / 2
+  );
+});
 
-  if (distance > joystickMax) {
-    dx = dx / distance * joystickMax;
-    dy = dy / distance * joystickMax;
+joystick.addEventListener("pointermove", e => {
+  if (e.pointerId !== joyId) return;
+
+  const r = joystick.getBoundingClientRect();
+
+  setStick(
+    e.clientX - r.left - r.width / 2,
+    e.clientY - r.top - r.height / 2
+  );
+});
+
+function endJoy(e) {
+  if (e.pointerId !== joyId) return;
+
+  joyId = null;
+  joy = { x: 0, y: 0 };
+
+  stick.style.transform = "translate(0,0)";
+}
+
+joystick.addEventListener("pointerup", endJoy);
+joystick.addEventListener("pointercancel", endJoy);
+
+
+/* LOOK AROUND BY SWIPING */
+
+look.addEventListener("pointerdown", e => {
+  lookId = e.pointerId;
+
+  last = {
+    x: e.clientX,
+    y: e.clientY
+  };
+
+  look.setPointerCapture(e.pointerId);
+});
+
+look.addEventListener("pointermove", e => {
+  if (
+    e.pointerId !== lookId ||
+    !started ||
+    modalOpen
+  ) {
+    return;
   }
 
-  joystickX = dx / joystickMax;
-  joystickY = dy / joystickMax;
+  const dx = e.clientX - last.x;
+  const dy = e.clientY - last.y;
 
-  joystickStick.style.transform =
-    `translate(${dx}px, ${dy}px)`;
-}
+  last = {
+    x: e.clientX,
+    y: e.clientY
+  };
 
-joystickZone.addEventListener('pointerdown', event => {
-  if (!isTouchDevice || joystickTouchId !== null) return;
-
-  joystickTouchId = event.pointerId;
-  joystickZone.setPointerCapture(event.pointerId);
-  updateJoystick(event);
-});
-
-joystickZone.addEventListener('pointermove', event => {
-  if (event.pointerId !== joystickTouchId) return;
-  updateJoystick(event);
-});
-
-function releaseJoystick(event) {
-  if (event.pointerId !== joystickTouchId) return;
-
-  joystickTouchId = null;
-  resetJoystick();
-}
-
-joystickZone.addEventListener('pointerup', releaseJoystick);
-joystickZone.addEventListener('pointercancel', releaseJoystick);
-
-/* =========================================
-   MOBILE CAMERA LOOK
-========================================= */
-
-lookZone.addEventListener('pointerdown', event => {
-  if (!isTouchDevice || lookTouchId !== null) return;
-
-  lookTouchId = event.pointerId;
-  lastLookX = event.clientX;
-  lastLookY = event.clientY;
-
-  lookZone.setPointerCapture(event.pointerId);
-});
-
-lookZone.addEventListener('pointermove', event => {
-  if (event.pointerId !== lookTouchId) return;
-
-  const dx = event.clientX - lastLookX;
-  const dy = event.clientY - lastLookY;
-
-  yaw -= dx * lookSpeed * 1.5;
-  pitch -= dy * lookSpeed * 1.5;
+  yaw -= dx * 0.004;
 
   pitch = THREE.MathUtils.clamp(
-    pitch,
-    -Math.PI / 2.2,
-    Math.PI / 2.2
+    pitch - dy * 0.004,
+    -1.25,
+    1.25
   );
-
-  lastLookX = event.clientX;
-  lastLookY = event.clientY;
 });
 
-function releaseLook(event) {
-  if (event.pointerId !== lookTouchId) return;
-  lookTouchId = null;
-}
-
-lookZone.addEventListener('pointerup', releaseLook);
-lookZone.addEventListener('pointercancel', releaseLook);
-
-document.getElementById('interact-button')
-  .addEventListener('click', interact);
-
-/* =========================================
-   MOVEMENT UPDATE
-========================================= */
-
-function updateMovement(delta) {
-  let forward = 0;
-  let sideways = 0;
-
-  if (keys['KeyW'] || keys['ArrowUp']) forward += 1;
-  if (keys['KeyS'] || keys['ArrowDown']) forward -= 1;
-  if (keys['KeyA'] || keys['ArrowLeft']) sideways -= 1;
-  if (keys['KeyD'] || keys['ArrowRight']) sideways += 1;
-
-  if (isTouchDevice) {
-    forward -= joystickY;
-    sideways += joystickX;
+function endLook(e) {
+  if (e.pointerId === lookId) {
+    lookId = null;
   }
-
-  const length = Math.sqrt(
-    forward * forward + sideways * sideways
-  );
-
-  if (length > 1) {
-    forward /= length;
-    sideways /= length;
-  }
-
-  const speed = moveSpeed * delta;
-
-  const direction = new THREE.Vector3(
-    -Math.sin(yaw),
-    0,
-    -Math.cos(yaw)
-  );
-
-  const right = new THREE.Vector3(
-    Math.cos(yaw),
-    0,
-    -Math.sin(yaw)
-  );
-
-  camera.position.addScaledVector(direction, forward * speed);
-  camera.position.addScaledVector(right, sideways * speed);
-
-  // Room boundary
-  camera.position.x = THREE.MathUtils.clamp(
-    camera.position.x,
-    -8.1,
-    8.1
-  );
-
-  camera.position.z = THREE.MathUtils.clamp(
-    camera.position.z,
-    -9.1,
-    9.2
-  );
-
-  camera.position.y = 1.7;
 }
 
-/* =========================================
-   CAMERA UPDATE
-========================================= */
+look.addEventListener("pointerup", endLook);
+look.addEventListener("pointercancel", endLook);
 
-function updateCamera() {
-  camera.rotation.order = 'YXZ';
-  camera.rotation.y = yaw;
-  camera.rotation.x = pitch;
-}
 
-/* =========================================
-   RESPONSIVE
-========================================= */
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-});
-
-/* =========================================
-   ANIMATION
-========================================= */
+/* ==================================
+   MOVEMENT
+================================== */
 
 const clock = new THREE.Clock();
+
+function move(dt) {
+  if (!started || modalOpen) return;
+
+  let f = 0;
+  let s = 0;
+
+  /* COMPUTER */
+
+  if (keys.KeyW || keys.ArrowUp) f++;
+  if (keys.KeyS || keys.ArrowDown) f--;
+
+  if (keys.KeyD || keys.ArrowRight) s++;
+  if (keys.KeyA || keys.ArrowLeft) s--;
+
+  /* TOUCHSCREEN */
+
+  if (touch) {
+    f -= joy.y;
+    s += joy.x;
+  }
+
+  const len = Math.hypot(f, s);
+
+  if (len < 0.01) return;
+
+  f /= Math.max(1, len);
+  s /= Math.max(1, len);
+
+  const v = 3.4 * dt;
+
+  const dx =
+    (Math.sin(yaw) * f +
+     Math.cos(yaw) * s) * v;
+
+  const dz =
+    (Math.cos(yaw) * f -
+     Math.sin(yaw) * s) * v;
+
+  const nx = camera.position.x + dx;
+  const nz = camera.position.z + dz;
+
+  if (canMove(nx, camera.position.z)) {
+    camera.position.x = nx;
+  }
+
+  if (canMove(camera.position.x, nz)) {
+    camera.position.z = nz;
+  }
+}
+
+
+/* ==================================
+   UPDATE ROOM LABEL AND INTERACTION
+================================== */
+
+function update() {
+  roomLabel.textContent =
+    camera.position.x < -7.2
+      ? "ROOM 02 — RECOGNIZING HATE SPEECH"
+      : "ROOM 01 — HATE SPEECH";
+
+  nearest = null;
+
+  let best = 3.3;
+
+  for (const item of interactables) {
+    const p = item.mesh.position;
+
+    const d = Math.hypot(
+      camera.position.x - p.x,
+      camera.position.z - p.z
+    );
+
+    if (d < best) {
+      best = d;
+      nearest = item;
+    }
+  }
+
+  hint.textContent = nearest
+    ? "กด E หรือปุ่มอ่าน เพื่อดูข้อมูล"
+    : "เดินสำรวจนิทรรศการได้อย่างอิสระ";
+}
+
+
+/* ==================================
+   ANIMATION LOOP
+================================== */
 
 function animate() {
   requestAnimationFrame(animate);
 
-  const delta = Math.min(clock.getDelta(), 0.05);
+  const dt = Math.min(
+    clock.getDelta(),
+    0.04
+  );
 
-  if (infoBox.style.display !== 'flex') {
-    updateMovement(delta);
-  }
+  move(dt);
 
-  updateCamera();
+  camera.rotation.set(
+    pitch,
+    yaw,
+    0,
+    "YXZ"
+  );
+
+  update();
+
   renderer.render(scene, camera);
 }
 
 animate();
 
-/* =========================================
-   FINISH
-========================================= */
 
-document.getElementById('loading').style.display = 'none';
+/* RESPONSIVE RESIZE */
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setPixelRatio(
+    Math.min(devicePixelRatio, 1.6)
+  );
+
+  renderer.setSize(
+    innerWidth,
+    innerHeight
+  );
+});
+
+
+/* FINISH LOADING */
+
+loading.classList.add("hidden");
