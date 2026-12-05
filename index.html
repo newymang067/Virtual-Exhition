@@ -1,68 +1,72 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#080808">
-  <title>HATE SPEECH — Virtual Exhibition</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <title>Virtual Exhibition — Hate Speech</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div id="loading">
-    <div class="loading-title">HATE SPEECH</div>
-    <div class="loading-text">กำลังเตรียมนิทรรศการ...</div>
+    <div class="loader"></div>
+    <p>กำลังเตรียมนิทรรศการ...</p>
   </div>
 
-  <div id="ui">
-    <div class="intro-content">
-      <div class="intro-small">VIRTUAL EXHIBITION</div>
+  <canvas id="world"></canvas>
+
+  <section id="intro" class="overlay">
+    <div class="intro-panel">
+      <p class="eyebrow">VIRTUAL EXHIBITION</p>
       <h1>HATE<br><span>SPEECH</span></h1>
-      <p>คำพูดที่อาจสร้างบาดแผลได้มากกว่าที่คิด</p>
-      <button id="start-button">ENTER EXHIBITION</button>
-      <div class="intro-instruction">
-        PC: WASD เพื่อเดิน · เมาส์เพื่อมอง · E เพื่อโต้ตอบ<br>
-        Mobile: ใช้จอยสติ๊กและลากหน้าจอเพื่อสำรวจ
-      </div>
+      <p>
+        นิทรรศการเพื่อทำความเข้าใจถ้อยคำ
+        การสื่อสาร และผลกระทบต่อผู้อื่น
+      </p>
+
+      <button id="start-button" class="primary-button">
+        เข้าสู่นิทรรศการ
+      </button>
+
+      <small>
+        คอมพิวเตอร์: WASD เดิน · เมาส์มอง · E อ่าน<br>
+        มือถือ/แท็บเล็ต: จอยสติ๊กเดิน · ปัดเพื่อมอง
+      </small>
     </div>
+  </section>
+
+  <div id="hud" class="hidden">
+    <div id="room-label">ROOM 01 — HATE SPEECH</div>
+    <div id="hint">เดินสำรวจนิทรรศการ</div>
+    <button id="exit-button">ออก</button>
   </div>
 
-  <div id="crosshair">+</div>
-
-  <div id="room-label">ROOM 01 — HATE SPEECH</div>
-
-  <!-- Mobile Controls -->
-  <div id="mobile-controls">
-
-    <div id="joystick-zone">
-      <div id="joystick-base">
-        <div id="joystick-stick"></div>
-      </div>
-    </div>
-
+  <div id="mobile-controls" class="hidden">
     <div id="look-zone"></div>
 
-    <div id="mobile-buttons">
-      <button id="interact-button">E</button>
-      <button id="exit-button">EXIT</button>
+    <div id="joystick">
+      <div id="stick"></div>
     </div>
 
-    <div id="touch-hint">ลากเพื่อเดินและมองรอบตัว</div>
+    <button id="interact-button">อ่าน</button>
   </div>
 
-  <!-- Exhibition Information -->
-  <div id="exhibition-info">
-    <div class="info-panel">
-      <button id="close-info">✕</button>
-      <div class="info-tag">EXHIBITION INFORMATION</div>
-      <h2 id="info-title">HATE SPEECH</h2>
-      <p id="info-description">
-        ข้อมูลนิทรรศการ
-      </p>
+  <div id="info-modal" class="hidden">
+    <div class="info-card">
+      <button id="close-info" class="close-button">×</button>
+
+      <p class="eyebrow">EXHIBITION NOTE</p>
+      <h2 id="info-title"></h2>
+      <p id="info-description"></p>
+
+      <button id="continue-button" class="primary-button">
+        กลับไปชมนิทรรศการ
+      </button>
     </div>
   </div>
 
   <script type="module" src="js/main.js"></script>
+
 </body>
 </html>
